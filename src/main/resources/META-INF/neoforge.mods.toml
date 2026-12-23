@@ -1,0 +1,31 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="donkeycurse"
+version="${mod_version}"
+displayName="Donkey Curse"
+authors="Custom addon"
+description='''Donkey Curse spell addon for Iron's Spells 'n Spellbooks.'''
+
+[[dependencies.donkeycurse]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.0,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.donkeycurse]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.donkeycurse]]
+modId="irons_spellbooks"
+type="required"
+versionRange="[1.21.1-3.16.4,)"
+ordering="AFTER"
+side="BOTH"
