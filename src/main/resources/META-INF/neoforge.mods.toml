@@ -6,8 +6,8 @@ license="All Rights Reserved"
 modId="donkeycurse"
 version="${mod_version}"
 displayName="Donkey Curse"
-authors="Custom addon"
-description='''Donkey Curse spell addon for Iron's Spells 'n Spellbooks.'''
+authors="Gregory1175"
+description='''A Minecraft 1.21.1 addon for Iron's Spells 'n Spellbooks that adds the Eldritch Donkey Curse spell. Transform players or zombies into controllable donkey proxies, with level-based durations and damage cancellation.'''
 
 [[dependencies.donkeycurse]]
 modId="neoforge"
