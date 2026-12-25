@@ -1,6 +1,7 @@
 package com.example.donkeycurse;
 
 import com.example.donkeycurse.spell.DonkeyCurseSpell;
+import com.example.donkeycurse.spell.FoxRageSpell;
 import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import net.neoforged.bus.api.IEventBus;
@@ -17,6 +18,8 @@ public final class DonkeyCurse {
 
     public static final Supplier<AbstractSpell> DONKEY_CURSE =
             SPELLS.register("donkey_curse", DonkeyCurseSpell::new);
+    public static final Supplier<AbstractSpell> FOX_RAGE =
+            SPELLS.register("fox_rage", FoxRageSpell::new);
 
     public DonkeyCurse(IEventBus modBus) {
         SPELLS.register(modBus);
