@@ -156,10 +156,19 @@ public final class FoxRageManager {
 
         ServerScoreboard scoreboard = level.getScoreboard();
         PlayerTeam highlightTeam = scoreboard.getPlayerTeam(HIGHLIGHT_TEAM);
-        if (highlightTeam != null) scoreboard.removePlayerFromTeam(target.getScoreboardName(), highlightTeam);
-        if (originalTeamName != null) {
-            PlayerTeam originalTeam = scoreboard.getPlayerTeam(originalTeamName);
-            if (originalTeam != null) scoreboard.addPlayerToTeam(target.getScoreboardName(), originalTeam);
+        try {
+            if (highlightTeam != null && scoreboard.getPlayerTeam(target.getScoreboardName()) == highlightTeam) {
+                scoreboard.removePlayerFromTeam(target.getScoreboardName(), highlightTeam);
+            }
+            if (originalTeamName != null) {
+                PlayerTeam originalTeam = scoreboard.getPlayerTeam(originalTeamName);
+                PlayerTeam currentTeam = scoreboard.getPlayerTeam(target.getScoreboardName());
+                if (originalTeam != null && (currentTeam == null || currentTeam == highlightTeam)) {
+                    scoreboard.addPlayerToTeam(target.getScoreboardName(), originalTeam);
+                }
+            }
+        } catch (IllegalStateException ignored) {
+            // The target or its team may have been removed by death or another mod.
         }
     }
 
