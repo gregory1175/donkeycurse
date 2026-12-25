@@ -1,0 +1,117 @@
+package com.example.donkeycurse.spell;
+
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.animal.Fox;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.UUID;
+
+@EventBusSubscriber(modid = "donkeycurse")
+public final class FoxRageManager {
+    private static final List<Rage> RAGES = new ArrayList<>();
+
+    private FoxRageManager() {}
+
+    public static void launch(ServerLevel level, LivingEntity target, int spellLevel) {
+        int foxCount = spellLevel;
+        List<UUID> foxIds = new ArrayList<>(foxCount);
+
+        for (int i = 0; i < foxCount; i++) {
+            Fox fox = EntityType.FOX.create(level);
+            if (fox == null) continue;
+
+            double angle = (Math.PI * 2 * i / foxCount) + level.random.nextDouble() * 0.35;
+            double radius = 3.2 + level.random.nextDouble();
+            fox.moveTo(
+                    target.getX() + Math.cos(angle) * radius,
+                    target.getY(),
+                    target.getZ() + Math.sin(angle) * radius,
+                    level.random.nextFloat() * 360,
+                    0
+            );
+            fox.setPersistenceRequired();
+            fox.setTarget(target);
+            level.addFreshEntity(fox);
+            foxIds.add(fox.getUUID());
+        }
+
+        RAGES.add(new Rage(level.dimension().location().toString(), target.getUUID(), foxIds,
+                level.getGameTime() + 200));
+    }
+
+    @SubscribeEvent
+    public static void onServerTick(ServerTickEvent.Post event) {
+        Iterator<Rage> iterator = RAGES.iterator();
+        while (iterator.hasNext()) {
+            Rage rage = iterator.next();
+            ServerLevel level = findLevel(event, rage.dimension());
+            if (level == null || level.getGameTime() >= rage.expireAt()) {
+                removeFoxes(level, rage.foxIds());
+                iterator.remove();
+                continue;
+            }
+
+            Entity targetEntity = level.getEntity(rage.targetId());
+            if (!(targetEntity instanceof LivingEntity target) || !target.isAlive()) {
+                removeFoxes(level, rage.foxIds());
+                iterator.remove();
+                continue;
+            }
+
+            for (UUID foxId : rage.foxIds()) {
+                Entity foxEntity = level.getEntity(foxId);
+                if (!(foxEntity instanceof Fox fox) || !fox.isAlive()) continue;
+
+                fox.setTarget(target);
+                double distance = fox.distanceToSqr(target);
+                if (distance > 4.5) {
+                    if (level.getGameTime() % 10 == 0) {
+                        fox.getNavigation().moveTo(target, 1.15);
+                    }
+                    continue;
+                }
+
+                if (distance <= 6.25 && level.getGameTime() >= nextAttack(foxId, level.getGameTime())) {
+                    if (target.hurt(level.damageSources().mobAttack(fox), 1.5f)) {
+                        target.knockback(1.0, fox.getX() - target.getX(), fox.getZ() - target.getZ());
+                        NEXT_ATTACK.put(foxId, level.getGameTime() + 30);
+                    }
+                }
+            }
+        }
+    }
+
+    private static final java.util.Map<UUID, Long> NEXT_ATTACK = new java.util.HashMap<>();
+
+    private static long nextAttack(UUID foxId, long now) {
+        return NEXT_ATTACK.getOrDefault(foxId, now);
+    }
+
+    private static ServerLevel findLevel(ServerTickEvent.Post event, String dimension) {
+        for (ServerLevel level : event.getServer().getAllLevels()) {
+            if (level.dimension().location().toString().equals(dimension)) return level;
+        }
+        return null;
+    }
+
+    private static void removeFoxes(ServerLevel level, List<UUID> foxIds) {
+        if (level == null) return;
+        for (UUID foxId : foxIds) {
+            Entity fox = level.getEntity(foxId);
+            if (fox != null) fox.discard();
+            NEXT_ATTACK.remove(foxId);
+        }
+    }
+
+    private record Rage(String dimension, UUID targetId, List<UUID> foxIds, long expireAt) {}
+}

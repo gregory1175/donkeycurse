@@ -1,4 +1,4 @@
-# Donkey Curse 0.2.1 — experimental source
+# Donkey Curse — an addon for Iron's Spells 'n Spellbooks 0.2.1 — experimental source
 
 Target: Minecraft 1.21.1 / NeoForge 21.1.228 / Java 21 / Iron's Spells 'n Spellbooks 1.21.1-3.16.4.
 
