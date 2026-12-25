@@ -105,7 +105,7 @@ public final class FoxRageManager {
                 }
 
                 if (distance <= 6.25 && level.getGameTime() >= nextAttack(foxId, level.getGameTime())) {
-                    if (target.hurt(level.damageSources().mobAttack(fox), 1.5f)) {
+                    if (target.hurt(level.damageSources().mobAttack(fox), 2.5f)) {
                         target.knockback(1.0, fox.getX() - target.getX(), fox.getZ() - target.getZ());
                         NEXT_ATTACK.put(foxId, level.getGameTime() + 30);
                     }
