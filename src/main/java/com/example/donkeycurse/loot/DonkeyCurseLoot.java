@@ -26,6 +26,14 @@ public final class DonkeyCurseLoot {
         LootTable source = loadTable("/data/donkeycurse/loot_table/" + poolResource, event.getRegistries());
         LootPool pool = source == null ? null : source.getPool("donkey_curse");
         if (pool != null) event.getTable().addPool(pool);
+
+        String foxPoolResource = getFoxPoolResource(event.getName());
+        if (foxPoolResource != null) {
+            LootTable foxSource = loadTable("/data/donkeycurse/loot_table/" + foxPoolResource,
+                    event.getRegistries());
+            LootPool foxPool = foxSource == null ? null : foxSource.getPool("foxes_rage");
+            if (foxPool != null) event.getTable().addPool(foxPool);
+        }
     }
 
     private static String getPoolResource(ResourceLocation table) {
@@ -46,6 +54,31 @@ public final class DonkeyCurseLoot {
                 || name.equals("minecraft:chests/abandoned_mineshaft")
                 || name.startsWith("minecraft:chests/village_")) {
             return "donkey_curse_low.json";
+        }
+        return null;
+    }
+
+    private static String getFoxPoolResource(ResourceLocation table) {
+        String name = table.toString();
+
+        if (name.equals("irons_spellbooks:chests/mangrove_hut")) {
+            return "foxes_rage_nature.json";
+        }
+        if (name.equals("minecraft:chests/end_city_treasure")) {
+            return "foxes_rage_high.json";
+        }
+        if (name.equals("minecraft:chests/nether_bridge")
+                || name.equals("minecraft:chests/stronghold_corridor")
+                || name.equals("minecraft:chests/stronghold_crossing")
+                || name.equals("minecraft:chests/stronghold_library")
+                || name.equals("minecraft:chests/bastion_treasure")
+                || name.equals("minecraft:chests/bastion_other")) {
+            return "foxes_rage_mid.json";
+        }
+        if (name.equals("minecraft:chests/simple_dungeon")
+                || name.equals("minecraft:chests/abandoned_mineshaft")
+                || name.startsWith("minecraft:chests/village_")) {
+            return "foxes_rage_low.json";
         }
         return null;
     }

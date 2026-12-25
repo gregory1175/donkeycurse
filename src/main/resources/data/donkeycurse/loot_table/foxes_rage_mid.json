@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "name": "foxes_rage",
+      "rolls": 1,
+      "conditions": [{ "condition": "minecraft:random_chance", "chance": 0.12 }],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "irons_spellbooks:scroll",
+          "functions": [
+            {
+              "function": "irons_spellbooks:randomize_spell",
+              "quality": { "min": 0.35, "max": 0.75 },
+              "spell_filter": { "force": true, "spells": ["donkeycurse:fox_rage"] }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

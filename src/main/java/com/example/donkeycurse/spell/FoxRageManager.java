@@ -1,12 +1,14 @@
 package com.example.donkeycurse.spell;
 
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.ServerScoreboard;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.animal.Fox;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.scores.PlayerTeam;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -19,6 +21,7 @@ import java.util.UUID;
 @EventBusSubscriber(modid = "donkeycurse")
 public final class FoxRageManager {
     private static final List<Rage> RAGES = new ArrayList<>();
+    private static final String HIGHLIGHT_TEAM = "donkeycurse_fox_rage";
 
     private FoxRageManager() {}
 
@@ -45,8 +48,9 @@ public final class FoxRageManager {
             foxIds.add(fox.getUUID());
         }
 
+        String originalTeam = enableHighlight(level, target);
         RAGES.add(new Rage(level.dimension().location().toString(), target.getUUID(), foxIds,
-                level.getGameTime() + 200));
+                level.getGameTime() + 200, originalTeam));
     }
 
     @SubscribeEvent
@@ -57,6 +61,7 @@ public final class FoxRageManager {
             ServerLevel level = findLevel(event, rage.dimension());
             if (level == null || level.getGameTime() >= rage.expireAt()) {
                 removeFoxes(level, rage.foxIds());
+                clearHighlight(level, level == null ? null : level.getEntity(rage.targetId()), rage.originalTeam());
                 iterator.remove();
                 continue;
             }
@@ -64,9 +69,16 @@ public final class FoxRageManager {
             Entity targetEntity = level.getEntity(rage.targetId());
             if (!(targetEntity instanceof LivingEntity target) || !target.isAlive()) {
                 removeFoxes(level, rage.foxIds());
+                clearHighlight(level, targetEntity instanceof LivingEntity living ? living : null,
+                        rage.originalTeam());
                 iterator.remove();
                 continue;
             }
+
+            level.sendParticles(ParticleTypes.HAPPY_VILLAGER,
+                    target.getX(), target.getY() + target.getBbHeight() * 0.65, target.getZ(),
+                    3, target.getBbWidth() * 0.5, target.getBbHeight() * 0.45,
+                    target.getBbWidth() * 0.5, 0.0);
 
             for (UUID foxId : rage.foxIds()) {
                 Entity foxEntity = level.getEntity(foxId);
@@ -113,5 +125,33 @@ public final class FoxRageManager {
         }
     }
 
-    private record Rage(String dimension, UUID targetId, List<UUID> foxIds, long expireAt) {}
+    private static String enableHighlight(ServerLevel level, LivingEntity target) {
+        ServerScoreboard scoreboard = level.getScoreboard();
+        PlayerTeam originalTeam = scoreboard.getPlayerTeam(target.getScoreboardName());
+        PlayerTeam highlightTeam = scoreboard.getPlayerTeam(HIGHLIGHT_TEAM);
+        if (highlightTeam == null) {
+            highlightTeam = scoreboard.addPlayerTeam(HIGHLIGHT_TEAM);
+            highlightTeam.setColor(ChatFormatting.GREEN);
+        }
+        scoreboard.addPlayerToTeam(target.getScoreboardName(), highlightTeam);
+        target.setGlowingTag(true);
+        return originalTeam == null ? null : originalTeam.getName();
+    }
+
+    private static void clearHighlight(ServerLevel level, Entity target, String originalTeamName) {
+        if (level == null) return;
+        if (target != null) target.setGlowingTag(false);
+        if (target == null) return;
+
+        ServerScoreboard scoreboard = level.getScoreboard();
+        PlayerTeam highlightTeam = scoreboard.getPlayerTeam(HIGHLIGHT_TEAM);
+        if (highlightTeam != null) scoreboard.removePlayerFromTeam(target.getScoreboardName(), highlightTeam);
+        if (originalTeamName != null) {
+            PlayerTeam originalTeam = scoreboard.getPlayerTeam(originalTeamName);
+            if (originalTeam != null) scoreboard.addPlayerToTeam(target.getScoreboardName(), originalTeam);
+        }
+    }
+
+    private record Rage(String dimension, UUID targetId, List<UUID> foxIds, long expireAt,
+                        String originalTeam) {}
 }
