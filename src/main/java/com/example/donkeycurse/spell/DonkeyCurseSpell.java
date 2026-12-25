@@ -1,6 +1,7 @@
 package com.example.donkeycurse.spell;
 
 import com.example.donkeycurse.transformation.DonkeyTransformationManager;
+import io.redspace.ironsspellbooks.api.events.SpellCooldownAddedEvent;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;
@@ -16,16 +17,24 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.level.Level;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+@EventBusSubscriber(modid = "donkeycurse")
 public final class DonkeyCurseSpell extends AbstractSpell {
     private static final ResourceLocation ID =
             ResourceLocation.fromNamespaceAndPath("donkeycurse", "donkey_curse");
+    private static final Map<UUID, Integer> PENDING_LEVELS = new HashMap<>();
 
     private final DefaultConfig defaultConfig = new DefaultConfig()
             .setMinRarity(SpellRarity.UNCOMMON)
             .setSchoolResource(SchoolRegistry.ELDRITCH_RESOURCE)
             .setMaxLevel(3)
-            .setCooldownSeconds(45)
+            .setCooldownSeconds(75)
             .build();
 
     public DonkeyCurseSpell() {
@@ -64,6 +73,24 @@ public final class DonkeyCurseSpell extends AbstractSpell {
             default -> 15;
         };
         int durationTicks = 20 * durationSeconds;
+        PENDING_LEVELS.put(caster.getUUID(), spellLevel);
         DonkeyTransformationManager.launchProjectile(caster, target, durationTicks);
+    }
+
+    @SubscribeEvent
+    public static void onCooldownAdded(SpellCooldownAddedEvent.Pre event) {
+        if (!(event.getEntity() instanceof net.minecraft.world.entity.player.Player player)
+                || event.getSpell() == null
+                || !ID.equals(event.getSpell().getSpellResource())) return;
+
+        Integer spellLevel = PENDING_LEVELS.remove(player.getUUID());
+        if (spellLevel == null) return;
+
+        int seconds = switch (spellLevel) {
+            case 1 -> 75;
+            case 2 -> 60;
+            default -> 45;
+        };
+        event.setEffectiveCooldown(seconds * 20);
     }
 }
