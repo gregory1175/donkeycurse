@@ -33,11 +33,11 @@ public final class FoxRageManager {
             Fox fox = EntityType.FOX.create(level);
             if (fox == null) continue;
 
-            double angle = (Math.PI * 2 * i / foxCount) + level.random.nextDouble() * 0.35;
-            double radius = 3.2 + level.random.nextDouble();
+            double angle = (Math.PI * 2 * i / foxCount) + level.random.nextDouble() * 0.12;
+            double radius = level.random.nextDouble() * 0.35;
             fox.moveTo(
                     target.getX() + Math.cos(angle) * radius,
-                    target.getY(),
+                    target.getY() + 0.05,
                     target.getZ() + Math.sin(angle) * radius,
                     level.random.nextFloat() * 360,
                     0
