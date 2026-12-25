@@ -1,4 +1,4 @@
-# Donkey Curse — an addon for Iron's Spells 'n Spellbooks 0.2.4 — experimental source
+# Donkey Curse — an addon for Iron's Spells 'n Spellbooks 0.2.41 — experimental source
 
 Target: Minecraft 1.21.1 / NeoForge 21.1.228 / Java 21 / Iron's Spells 'n Spellbooks 1.21.1-3.16.4.
 
@@ -19,7 +19,7 @@ This is experimental source, not a fully verified finished mod. The target is no
 ## Build
 Use Java 21 and Gradle 8.10+ with network access:
 `gradle build`
-A successful build should create `build/libs/donkeycurse-0.2.4.jar`.
+A successful build should create `build/libs/donkeycurse-0.2.41.jar`.
 
 ## LAN test
 Install the built JAR on the LAN host and every client. All participants need Minecraft 1.21.1, NeoForge, and Iron's Spells 3.16.4. Obtain/select the registered spell and aim at another player or zombie.

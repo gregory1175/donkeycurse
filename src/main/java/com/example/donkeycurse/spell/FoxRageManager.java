@@ -79,6 +79,17 @@ public final class FoxRageManager {
                     target.getX(), target.getY() + target.getBbHeight() * 0.65, target.getZ(),
                     3, target.getBbWidth() * 0.5, target.getBbHeight() * 0.45,
                     target.getBbWidth() * 0.5, 0.0);
+            if (level.getGameTime() % 2 == 0) {
+                double radius = target.getBbWidth() * 0.72;
+                for (int i = 0; i < 12; i++) {
+                    double angle = (Math.PI * 2 * i) / 12;
+                    level.sendParticles(ParticleTypes.HAPPY_VILLAGER,
+                            target.getX() + Math.cos(angle) * radius,
+                            target.getY() + 0.08,
+                            target.getZ() + Math.sin(angle) * radius,
+                            1, 0.03, 0.03, 0.03, 0.0);
+                }
+            }
 
             for (UUID foxId : rage.foxIds()) {
                 Entity foxEntity = level.getEntity(foxId);
