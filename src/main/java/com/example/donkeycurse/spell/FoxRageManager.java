@@ -24,6 +24,7 @@ public final class FoxRageManager {
     public static void launch(ServerLevel level, LivingEntity target, int spellLevel) {
         int foxCount = spellLevel;
         List<UUID> foxIds = new ArrayList<>(foxCount);
+        spawnCastHighlight(level, target);
 
         for (int i = 0; i < foxCount; i++) {
             Fox fox = EntityType.FOX.create(level);
@@ -65,22 +66,6 @@ public final class FoxRageManager {
                 removeFoxes(level, rage.foxIds());
                 iterator.remove();
                 continue;
-            }
-
-            level.sendParticles(ParticleTypes.HAPPY_VILLAGER,
-                    target.getX(), target.getY() + target.getBbHeight() * 0.65, target.getZ(),
-                    3, target.getBbWidth() * 0.5, target.getBbHeight() * 0.45,
-                    target.getBbWidth() * 0.5, 0.0);
-            if (level.getGameTime() % 2 == 0) {
-                double radius = target.getBbWidth() * 0.72;
-                for (int i = 0; i < 12; i++) {
-                    double angle = (Math.PI * 2 * i) / 12;
-                    level.sendParticles(ParticleTypes.HAPPY_VILLAGER,
-                            target.getX() + Math.cos(angle) * radius,
-                            target.getY() + 0.08,
-                            target.getZ() + Math.sin(angle) * radius,
-                            1, 0.03, 0.03, 0.03, 0.0);
-                }
             }
 
             for (UUID foxId : rage.foxIds()) {
@@ -126,6 +111,22 @@ public final class FoxRageManager {
             if (fox != null) fox.discard();
             NEXT_ATTACK.remove(foxId);
         }
+    }
+
+    private static void spawnCastHighlight(ServerLevel level, LivingEntity target) {
+        double radius = target.getBbWidth() * 0.72;
+        for (int i = 0; i < 24; i++) {
+            double angle = (Math.PI * 2 * i) / 24;
+            level.sendParticles(ParticleTypes.HAPPY_VILLAGER,
+                    target.getX() + Math.cos(angle) * radius,
+                    target.getY() + 0.12,
+                    target.getZ() + Math.sin(angle) * radius,
+                    2, 0.03, 0.12, 0.03, 0.0);
+        }
+        level.sendParticles(ParticleTypes.HAPPY_VILLAGER,
+                target.getX(), target.getY() + target.getBbHeight() * 0.55, target.getZ(),
+                8, target.getBbWidth() * 0.35, target.getBbHeight() * 0.35,
+                target.getBbWidth() * 0.35, 0.0);
     }
 
     private record Rage(String dimension, UUID targetId, List<UUID> foxIds, long expireAt) {}
